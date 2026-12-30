@@ -1,0 +1,117 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Daily Forex AI Brief</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#e8eef8;font-family:Arial,sans-serif}
+header{background:#111d30;padding:22px 16px;border-bottom:1px solid #293950}
+h1{font-size:23px;margin:0 0 7px;color:#e9bd63}
+small{color:#a9b7ca}
+main{padding:15px;max-width:650px;margin:auto}
+.card{background:#142238;padding:16px;border-radius:13px;margin:13px 0;border:1px solid #293b54}
+h2{font-size:17px;margin:0 0 14px}
+label{display:block;color:#aebdd0;font-size:13px;margin:10px 0 5px}
+input{width:100%;padding:12px;border-radius:7px;border:1px solid #43536a;background:#0b1628;color:white;font-size:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{background:#d6a84e;color:#101827;border:0;padding:14px;border-radius:8px;font-weight:bold;width:100%;font-size:15px;margin-top:12px}
+.result{line-height:1.8;white-space:pre-wrap;font-size:14px}
+.green{color:#5ce0a0}.red{color:#ff7979}.gold{color:#e9bd63}
+footer{text-align:center;color:#8191a8;font-size:12px;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<h1>DAILY FOREX AI BRIEF</h1>
+<small>Market intelligence | Nairobi trading desk</small>
+</header>
+<main>
+<div class="card">
+<h2>Market data input</h2>
+<small>Enter current and previous-session prices from your broker.</small>
+<div id="fields"></div>
+<button onclick="generate()">GENERATE MARKET REPORT</button>
+</div>
+<div class="card">
+<h2>Market analysis</h2>
+<div id="report" class="result">Your daily forex report will appear here.</div>
+<button onclick="copyReport()">COPY REPORT</button>
+<button onclick="copyPrompt()">COPY AI ANALYSIS PROMPT</button>
+</div>
+<div class="card">
+<h2>Trading discipline</h2>
+<div class="result">
+• Avoid trading without confirmation.
+• Check the economic calendar.
+• Wait for London session confirmation.
+• Always calculate risk before entry.
+• No guaranteed signals or profits.
+</div>
+</div>
+</main>
+<footer>DAILY FOREX BRIEF | Version 1.0<br>Educational market analysis only.</footer>
+<script>
+const instruments=["EURUSD","GBPUSD","XAUUSD","DXY"];
+const fields=document.getElementById("fields");
+instruments.forEach((name,i)=>{
+fields.innerHTML+=`
+<div class="card">
+<h2>${name}</h2>
+<div class="grid">
+<div><label>Current price</label><input id="c${i}" type="number" step="any" placeholder="Current"></div>
+<div><label>Previous close</label><input id="p${i}" type="number" step="any" placeholder="Previous"></div>
+</div>
+<label>ATR (optional)</label>
+<input id="a${i}" type="number" step="any" placeholder="ATR value">
+</div>`;
+});
+let lastReport="";
+function generate(){
+let data=[];
+instruments.forEach((name,i)=>{
+let c=Number(document.getElementById("c"+i).value);
+let p=Number(document.getElementById("p"+i).value);
+let a=Number(document.getElementById("a"+i).value);
+if(!c||!p)return;
+let change=(c-p)/p*100;
+data.push({name,c,p,a,change});
+});
+if(data.length===0){alert("Enter at least one current and previous price.");return;}
+let lines=["DAILY FOREX MARKET BRIEF","Date: "+new Date().toLocaleString("en-KE",{timeZone:"Africa/Nairobi"}),"","MARKET MOVEMENT"];
+data.forEach(d=>{
+let direction=d.change>0?"UP":d.change<0?"DOWN":"UNCHANGED";
+lines.push(`${d.name}: ${direction} ${Math.abs(d.change).toFixed(3)}% | Current: ${d.c} | Previous: ${d.p}`+(d.a?` | ATR: ${d.a}`:" | ATR not supplied"));
+});
+lines.push("","INITIAL MARKET OBSERVATIONS");
+let eur=data.find(x=>x.name==="EURUSD");
+let gbp=data.find(x=>x.name==="GBPUSD");
+let gold=data.find(x=>x.name==="XAUUSD");
+let dxy=data.find(x=>x.name==="DXY");
+if(dxy){
+lines.push("DXY is "+(dxy.change>0?"strengthening":dxy.change<0?"weakening":"unchanged")+".");
+}
+if(eur&&dxy){
+lines.push("EURUSD and DXY: "+(Math.sign(eur.change)===Math.sign(dxy.change)?"Moving in the same direction; investigate the divergence from their usual relationship.":"Moving in opposite directions, consistent with their usual inverse relationship.") );
+}
+if(gbp)lines.push("GBPUSD movement: "+gbp.change.toFixed(3)+"%.");
+if(gold)lines.push("Gold movement: "+gold.change.toFixed(3)+"%.");
+lines.push("","IMPORTANT LIMITATIONS","Price movement alone cannot establish institutional positioning, order flow or a reliable trade entry.","","NEXT CHECKS","1. Check high-impact economic news.","2. Examine H4 and H1 trend.","3. Confirm liquidity and structure on M15.","4. Wait for an M5 entry confirmation.","5. Define stop loss and position risk before trading.","","Data entered manually. This is an initial rule-based report, not verified live AI analysis.");
+lastReport=lines.join("\n");
+document.getElementById("report").textContent=lastReport;
+}
+function copyReport(){
+if(!lastReport){alert("Generate a report first.");return;}
+navigator.clipboard.writeText(lastReport).then(()=>alert("Report copied."));
+}
+function copyPrompt(){
+if(!lastReport){alert("Generate a report first.");return;}
+let prompt="Analyse this forex market data as an institutional-style market analyst. Identify trend, volatility, currency strength, possible scenarios and risks for EURUSD, GBPUSD, XAUUSD and DXY. Do not invent data or signals. Clearly distinguish observations from assumptions. Do not recommend a trade without confirmation.\n\n"+lastReport;
+navigator.clipboard.writeText(prompt).then(()=>alert("AI analysis prompt copied. Paste it into ChatGPT for deeper analysis."));
+}
+</script>
+</body>
+</html>
